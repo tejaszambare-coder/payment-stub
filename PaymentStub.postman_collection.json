@@ -1,0 +1,179 @@
+{
+  "info": {
+    "name": "Payment Stub API",
+    "description": "Enterprise Payment Stub — IFT, NEFT, RTGS Processing & Inquiry",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "version": "1.0.0"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8080",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "Payment Processing",
+      "item": [
+        {
+          "name": "RTGS - SUCCESS (250000)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/api/payments",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"transactionId\": \"TXN12345\",\n  \"senderAccount\": \"SBIN000123\",\n  \"receiverAccount\": \"HDFC000456\",\n  \"amount\": 250000,\n  \"paymentType\": \"RTGS\",\n  \"remarks\": \"Vendor Payment\"\n}"
+            }
+          }
+        },
+        {
+          "name": "RTGS - FAILED (below 200000)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/api/payments",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"transactionId\": \"TXN00001\",\n  \"senderAccount\": \"SBIN000123\",\n  \"receiverAccount\": \"HDFC000456\",\n  \"amount\": 100000,\n  \"paymentType\": \"RTGS\",\n  \"remarks\": \"Too small for RTGS\"\n}"
+            }
+          }
+        },
+        {
+          "name": "NEFT - SUCCESS (500000)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/api/payments",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"transactionId\": \"TXN00002\",\n  \"senderAccount\": \"AXIS000789\",\n  \"receiverAccount\": \"ICIC000321\",\n  \"amount\": 500000,\n  \"paymentType\": \"NEFT\",\n  \"remarks\": \"Salary Transfer\"\n}"
+            }
+          }
+        },
+        {
+          "name": "NEFT - FAILED (above 1000000)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/api/payments",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"transactionId\": \"TXN00003\",\n  \"senderAccount\": \"AXIS000789\",\n  \"receiverAccount\": \"ICIC000321\",\n  \"amount\": 1500000,\n  \"paymentType\": \"NEFT\",\n  \"remarks\": \"Above NEFT limit\"\n}"
+            }
+          }
+        },
+        {
+          "name": "IFT - SUCCESS (below 500000)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/api/payments",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"transactionId\": \"TXN00004\",\n  \"senderAccount\": \"SBIN000111\",\n  \"receiverAccount\": \"SBIN000222\",\n  \"amount\": 100000,\n  \"paymentType\": \"IFT\",\n  \"remarks\": \"Internal transfer\"\n}"
+            }
+          }
+        },
+        {
+          "name": "IFT - FAILED (500000 or above)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/api/payments",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"transactionId\": \"TXN00005\",\n  \"senderAccount\": \"SBIN000111\",\n  \"receiverAccount\": \"SBIN000222\",\n  \"amount\": 500000,\n  \"paymentType\": \"IFT\",\n  \"remarks\": \"At IFT limit - should fail\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Validation Error - Missing Fields",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/api/payments",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"amount\": 100000,\n  \"paymentType\": \"NEFT\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Validation Error - Invalid PaymentType",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/api/payments",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"transactionId\": \"TXN00006\",\n  \"senderAccount\": \"SBIN000123\",\n  \"receiverAccount\": \"HDFC000456\",\n  \"amount\": 100000,\n  \"paymentType\": \"SWIFT\",\n  \"remarks\": \"Invalid type\"\n}"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Payment Inquiry",
+      "item": [
+        {
+          "name": "NEFT Inquiry - SUCCESS (S-prefix)",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/payments/inquiry/S12345?paymentType=NEFT"
+          }
+        },
+        {
+          "name": "NEFT Inquiry - PENDING (P-prefix)",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/payments/inquiry/P12345?paymentType=NEFT"
+          }
+        },
+        {
+          "name": "NEFT Inquiry - FAILED (F-prefix)",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/payments/inquiry/F12345?paymentType=NEFT"
+          }
+        },
+        {
+          "name": "RTGS Inquiry - SUCCESS (S-prefix)",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/payments/inquiry/S99999?paymentType=RTGS"
+          }
+        },
+        {
+          "name": "RTGS Inquiry - PENDING (P-prefix)",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/payments/inquiry/P99999?paymentType=RTGS"
+          }
+        },
+        {
+          "name": "IFT Inquiry - NOT SUPPORTED (400)",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/payments/inquiry/S12345?paymentType=IFT"
+          }
+        },
+        {
+          "name": "Inquiry - Unknown Prefix (404)",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/payments/inquiry/X99999?paymentType=NEFT"
+          }
+        },
+        {
+          "name": "Inquiry - Invalid PaymentType (400)",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/payments/inquiry/S12345?paymentType=WIRE"
+          }
+        }
+      ]
+    }
+  ]
+}

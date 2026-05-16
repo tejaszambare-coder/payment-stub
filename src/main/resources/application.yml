@@ -1,0 +1,39 @@
+server:
+  port: 8080
+  servlet:
+    context-path: /
+
+spring:
+  application:
+    name: payment-stub
+  jackson:
+    date-format: yyyy-MM-dd'T'HH:mm:ss
+    time-zone: Asia/Kolkata
+    serialization:
+      write-dates-as-timestamps: false
+
+# SpringDoc / Swagger UI configuration
+springdoc:
+  api-docs:
+    path: /v3/api-docs
+  swagger-ui:
+    path: /swagger-ui.html
+    operations-sorter: method
+    tags-sorter: alpha
+    display-request-duration: true
+
+# Application-level constants
+payment:
+  ift:
+    max-amount: 500000
+  neft:
+    max-amount: 1000000
+  rtgs:
+    min-amount: 200000
+
+logging:
+  level:
+    com.payment.stub: DEBUG
+    org.springframework.web: INFO
+  pattern:
+    console: "%d{yyyy-MM-dd HH:mm:ss} [%thread] %-5level %logger{36} - %msg%n"
